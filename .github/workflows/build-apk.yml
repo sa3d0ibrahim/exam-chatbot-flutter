@@ -30,7 +30,9 @@ jobs:
       working-directory: ./flutter_app
 
     - name: Build APK
-      run: flutter build apk --release
+      run: |
+        flutter config --no-analytics
+        flutter build apk --release --no-sound-null-safety
       working-directory: ./flutter_app
 
     - name: Upload APK to Release
@@ -43,7 +45,12 @@ jobs:
 
     - name: Upload APK as Artifact
       uses: actions/upload-artifact@v3
+      if: success()
       with:
         name: exam-chatbot-apk
         path: flutter_app/build/app/outputs/flutter-app-release.apk
         retention-days: 30
+
+    - name: List build outputs
+      if: always()
+      run: find flutter_app/build -name '*.apk' -o -name '*.aab' 2>/dev/null || echo 'No APK found'
